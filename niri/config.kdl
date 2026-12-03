@@ -70,6 +70,7 @@ binds {
     Mod+Shift+R { spawn-sh "vicinae open || ~/.local/bin/vicinae open"; }
     Mod+Ctrl+R repeat=false { spawn-sh "~/.config/niri/scripts/record-system-audio.sh"; }
     Mod+Q { spawn-sh "kitty --single-instance"; }
+    Mod+Y repeat=false { spawn "kitty" "--single-instance" "-e" "yazi"; }
     Mod+T repeat=false { spawn-sh "~/.config/waybar/scripts/todo.sh"; }
     Mod+Shift+T repeat=false { spawn-sh "kitty --single-instance --class google-translate --title 'Google Translate' -e ~/.local/bin/translate"; }
     Mod+Ctrl+Q repeat=false { spawn "~/.config/niri/scripts/kitty-at-focused-cwd.sh"; }
@@ -77,6 +78,7 @@ binds {
     Mod+P { spawn-sh "hyprpicker | while read OUTPUT; do notify-send \"$OUTPUT\"; echo -n \"$OUTPUT\" | wl-copy; done"; }
     Mod+C { close-window; }
     Mod+D { toggle-overview; }
+    Mod+H repeat=false { show-hotkey-overlay; }
 
     Mod+E repeat=false { spawn-sh "BEMOJI_PICKER_CMD='fuzzel -d -p 🔍 -f FiraCodeNerdFontMono:size=14' bemoji -n"; }
     Mod+Shift+Q repeat=false { spawn-sh "kitty --class zellij -e zellij a main"; }
@@ -159,6 +161,7 @@ binds {
     XF86AudioPlay { spawn-sh "playerctl play-pause"; }
     XF86AudioPrev { spawn-sh "playerctl previous"; }
 
+    Mod+M repeat=false { spawn-sh "~/.config/niri/scripts/mic_mute.sh"; }
     Ctrl+Shift+M repeat=false { spawn-sh "~/.config/niri/scripts/mic_mute.sh"; }
 }
 
