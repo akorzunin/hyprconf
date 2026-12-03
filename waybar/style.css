@@ -15,21 +15,16 @@ window#waybar {
   color: @main-color;
   background: @bg-color;
   border: 1px solid @border-color;
-}
-
-.module:hover {
   transition:
     color 0.2s ease-in-out,
-    background 0.2s ease-in-out;
-  color: @bg-color;
-  background: @main-color;
+    background-color 0.2s ease-in-out;
 }
 
-#workspaces:hover,
-#tray:hover {
-  transition: none;
-  color: @main-color;
-  background: @bg-color;
+/* Waybar can put the hover state on a wrapper box instead of the module. */
+.module:hover:not(#tray):not(#workspaces),
+widget > box:hover > .module:not(#tray):not(#workspaces) {
+  color: @bg-color;
+  background: @main-color;
 }
 
 #workspaces button {
