@@ -43,6 +43,13 @@ cursor {
     hide-after-inactive-ms 5000
 }
 
+debug {
+    // Don't report unfocused windows as active: Telegram uses this to suppress notifications.
+    deactivate-unfocused-windows
+    // Let Telegram and Kitty request focus after a Dunst click without a valid input serial.
+    honor-xdg-activation-with-invalid-serial
+}
+
 environment {
     QT_QPA_PLATFORM "wayland"
     QT_QPA_PLATFORMTHEME "qt6ct"
