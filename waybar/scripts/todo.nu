@@ -62,9 +62,10 @@ def ui [] {
             {label: 'Clear all', action: 'clear', index: -1}
             {label: 'Quit', action: 'quit', index: -1}
         ])
+        let last_task = ([1 ($tasks | length)] | math max)
         let result = ($menu | enumerate | each {|entry|
             $'($entry.index)(char tab)($entry.item.label)'
-        } | str join "\n" | ^fzf --no-sort --disabled --delimiter '\t' --with-nth '2..'
+        } | str join "\n" | ^fzf --layout=reverse --no-sort --disabled --delimiter '\t' --with-nth '2..'
             --header $'TODO — ($pending) pending · j/k: down/up · Space: toggle · e: edit · y: copy · d: delete · a: add · f: search · p: preview · Enter: toggle/select · q/Esc: quit'
             --prompt 'Tasks> '
             --preview 'nu --no-config-file "$WAYBAR_TODO_SCRIPT" preview {1}'
@@ -73,6 +74,7 @@ def ui [] {
             --bind 'j:down,о:down,k:up,л:up,q:abort,й:abort,p:toggle-preview,з:toggle-preview,alt-up:preview-up,alt-down:preview-down'
             --bind 'space:print(space)+accept,e:print(e)+accept,у:print(e)+accept,y:print(y)+accept,н:print(y)+accept,d:print(d)+accept,в:print(d)+accept,a:print(a)+accept,ф:print(a)+accept,enter:print(enter)+accept'
             --bind 'f:enable-search+unbind(space,e,у,y,н,d,в,a,ф,f,а,p,з,j,о,k,л,q,й)+change-prompt(Search> )+change-header(Type to search · Enter: toggle/select · Esc: quit),а:enable-search+unbind(space,e,у,y,н,d,в,a,ф,f,а,p,з,j,о,k,л,q,й)+change-prompt(Search> )+change-header(Type to search · Enter: toggle/select · Esc: quit)'
+            --bind ('home:first,end:pos(' + ($last_task | into string) + ')')
             --bind ('start:pos(' + (($cursor + 1) | into string) + ')') | complete)
         if $result.exit_code in [1 130] { break }
         if $result.exit_code != 0 {
@@ -88,8 +90,9 @@ def ui [] {
             'add' => {
                 let text = (edit-text '')
                 if $text != null and ($text | str trim | is-not-empty) {
-                    $tasks = ($tasks | append {text: ($text | str trim), done: false})
+                    $tasks = ($tasks | prepend {text: ($text | str trim), done: false})
                     store-tasks $tasks
+                    $cursor = 0
                 }
             }
             'clear' => {
