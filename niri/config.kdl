@@ -79,6 +79,7 @@ binds {
     Mod+Q { spawn-sh "kitty --single-instance"; }
     Mod+Y repeat=false { spawn "kitty" "--single-instance" "-e" "yazi"; }
     Mod+T repeat=false { spawn-sh "~/.config/waybar/scripts/todo.sh"; }
+    Mod+Ctrl+T repeat=false { spawn-sh "~/.config/waybar/scripts/todo.sh cloud"; }
     Mod+Shift+T repeat=false { spawn-sh "kitty --single-instance --class google-translate --title 'Google Translate' -e ~/.local/bin/translate"; }
     Mod+Ctrl+Q repeat=false { spawn "~/.config/niri/scripts/kitty-at-focused-cwd.sh"; }
     Mod+A { spawn-sh "nu ~/.config/niri/scripts/focus_app.nu obsidian"; }

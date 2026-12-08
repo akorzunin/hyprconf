@@ -2,6 +2,7 @@
 
 # One UI writer (flock in todo.sh); use per-store locking if more writers are added.
 def task-file [] {
+    if $env.WAYBAR_TODO_CLOUD? == '1' { return ($env.HOME | path join Dropbox Tasks tasks.json) }
     let base = ($env.XDG_DATA_HOME? | default ($env.HOME | path join '.local/share'))
     $base | path join 'waybar-todo/tasks.json'
 }
@@ -48,9 +49,12 @@ def edit-text [text: string] {
 
 def ui [] {
     $env.WAYBAR_TODO_SCRIPT = ($env.FILE_PWD | path join 'todo.nu')
-    mut tasks = (load-tasks)
+    let cloud = ($env.WAYBAR_TODO_CLOUD? == '1')
+    let title = if $cloud { 'Dropbox TODO' } else { 'TODO' }
     mut cursor = 0
     loop {
+        let original = (load-tasks)
+        mut tasks = $original
         clear
         let pending = ($tasks | where done == false | length)
         let rows = ($tasks | enumerate | each {|entry|
@@ -66,8 +70,8 @@ def ui [] {
         let result = ($menu | enumerate | each {|entry|
             $'($entry.index)(char tab)($entry.item.label)'
         } | str join "\n" | ^fzf --layout=reverse --no-sort --disabled --delimiter '\t' --with-nth '2..'
-            --header $'TODO — ($pending) pending · j/k: down/up · Space: toggle · e: edit · y: copy · d: delete · a: add · f: search · p: preview · Enter: toggle/select · q/Esc: quit'
-            --prompt 'Tasks> '
+            --header $'($title) — ($pending) pending · j/k: down/up · Space: toggle · e: edit · y: copy · d: delete · a: add · f: search · p: preview · Enter: toggle/select · q/Esc: quit'
+            --prompt (if $cloud { '☁️ Tasks> ' } else { 'Tasks> ' })
             --preview 'nu --no-config-file "$WAYBAR_TODO_SCRIPT" preview {1}'
             --preview-window 'down,50%,wrap'
             # Russian ЙЦУКЕН aliases keep shortcuts on the same physical keys.
@@ -91,7 +95,6 @@ def ui [] {
                 let text = (edit-text '')
                 if $text != null and ($text | str trim | is-not-empty) {
                     $tasks = ($tasks | prepend {text: ($text | str trim), done: false})
-                    store-tasks $tasks
                     $cursor = 0
                 }
             }
@@ -102,7 +105,6 @@ def ui [] {
                         --bind 'j:down,о:down,k:up,л:up,q:abort,й:abort' --prompt 'Confirm> ' | complete)
                 if $confirmation.exit_code == 0 and ($confirmation.stdout | str trim) == 'Clear all tasks' {
                     $tasks = []
-                    store-tasks $tasks
                 }
             }
             'task' => {
@@ -117,14 +119,12 @@ def ui [] {
                 })
                 match $action {
                     'Toggle done' => {
-                        $tasks = ($tasks | update $index {text: $task.text, done: (not $task.done)})
-                        store-tasks $tasks
+                        $tasks = ($tasks | update $index ($task | update done (not $task.done)))
                     }
                     'Edit' => {
                         let text = (edit-text $task.text)
                         if $text != null and ($text | str trim | is-not-empty) {
-                            $tasks = ($tasks | update $index {text: ($text | str trim), done: $task.done})
-                            store-tasks $tasks
+                            $tasks = ($tasks | update $index ($task | update text ($text | str trim)))
                         }
                     }
                     'Copy' => {
@@ -136,10 +136,16 @@ def ui [] {
                     }
                     'Delete' => {
                         $tasks = ($tasks | enumerate | where index != $index | get item)
-                        store-tasks $tasks
                     }
                 }
             }
+        }
+        if $tasks != $original {
+            # Detect changes already synced to disk; offline conflicts still need Dropbox resolution.
+            if $cloud and (load-tasks) != $original {
+                error make {msg: 'Dropbox tasks changed while editing. Edit not saved; reopen the list and retry.'}
+            }
+            store-tasks $tasks
         }
     }
 }

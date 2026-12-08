@@ -27,7 +27,8 @@
     "return-type": "json",
     "interval": 30,
     "signal": 11,
-    "on-click": "~/.config/waybar/scripts/todo.sh"
+    "on-click": "~/.config/waybar/scripts/todo.sh",
+    "on-click-right": "~/.config/waybar/scripts/todo.sh cloud"
   },
   "custom/niri-column-left": {
     "format": "",
