@@ -16,6 +16,7 @@
   "modules-right": [
     "tray",
     "memory",
+    "custom/vram",
     "pulseaudio",
     "custom/resume-pause",
     "custom/play-next"
@@ -94,6 +95,14 @@
     "max-length": 10,
     "on-click": "~/.config/waybar/scripts/btop.sh",
     "tooltip-format": "Used: {used:0.1f}G / {total:0.1f}G"
+  },
+  "custom/vram": {
+    "exec": "~/.config/waybar/scripts/vram.sh",
+    "return-type": "json",
+    "interval": 30,
+    "format": "{percentage}% 󰢮",
+    "max-length": 10,
+    "on-click": "~/.config/waybar/scripts/btop.sh"
   },
   "custom/launcher": {
     "format": "  ",
