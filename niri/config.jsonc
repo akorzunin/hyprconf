@@ -7,6 +7,7 @@
   "modules-left": [
     "custom/launcher",
     "custom/windows",
+    "custom/close-window",
     "custom/todo",
     "niri/workspaces",
     "custom/niri-column-left",
@@ -114,6 +115,11 @@
     "format": "  ",
     "on-click": "nu ~/.config/niri/scripts/pick_window.nu",
     "tooltip-format": "Go to opened window"
+  },
+  "custom/close-window": {
+    "format": " 󰚌 ",
+    "on-click": "~/.config/niri/scripts/close-window.sh",
+    "tooltip-format": "Close a window: left-click to select, Esc to cancel"
   },
   "custom/play-next": {
     "format": " 󰒬 ",
