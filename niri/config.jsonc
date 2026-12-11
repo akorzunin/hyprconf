@@ -118,7 +118,8 @@
   },
   "custom/close-window": {
     "format": " 󰚌 ",
-    "on-click": "~/.config/niri/scripts/close-window.sh",
+    // Let Waybar receive the button release before Niri grabs the pointer.
+    "on-click-release": "~/.config/niri/scripts/close-window.sh",
     "tooltip-format": "Close a window: left-click to select, Esc to cancel"
   },
   "custom/play-next": {
